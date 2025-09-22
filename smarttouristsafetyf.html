@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Complete Smart Tourist Safety & IoT Dashboard</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    /* Reset and base styles */
+    body {
+      font-family: "Roboto", sans-serif;
+      margin: 0;
+      background: linear-gradient(135deg, #3b4165 0%, #2c2f33 40%, #89f7fe 60%, #66a6ff 100%);
+      color: #fff;
+    }
+
+    .container, main {
+      max-width: 1200px;
+      margin: auto;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+    .card {
+      background: white;
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+      color: #222;
+      margin-bottom: 24px;
+    }
+    #map {
+      height: 360px;
+      border-radius: 10px;
+      width: 100%;
+      margin-top: 10px;
+    }
+    button {
+      padding: 8px 18px;
+      margin: 10px 6px 0 0;
+      background: #1f618d;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      user-select: none;
+      transition: background-color 0.3s ease;
+    }
+    button:hover {
+      background: #154360;
+    }
+    button.sos {
+      background: #c0392b !important;
+    }
+    button.sos:hover {
+      background: #922b21 !important;
+    }
+    label {
+      display: block;
+      margin: 10px 0 4px 0;
+    }
+    input[type=email], input[type=text], input[type=url], input[type=number], input[type=date], input[type=password], input[type=search], input[type=tel], input[type=datetime-local], textarea {
+      width: calc(100% - 24px);
+      padding: 6px 10px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+      font-size: 16px;
+      box-sizing: border-box;
+      color: #222;
+      font-family: "Roboto", sans-serif;
+    }
+    /* QR code container styles */
+    .qr-container {
+      max-width: 320px;
+      margin: 0 auto 20px auto;
+      background: #2a2e42;
+      padding: 2rem 3rem;
+      border-radius: 14px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.7);
+      color: #fff;
+      text-align: center;
+    }
+    .qr-container h2 {
+      color: #7289da;
+      font-weight: 700;
+      font-size: 1.8rem;
+      text-shadow: 0 0 8px #7289da;
+    }
+    #qrcode {
+      border: 5px solid #7289da;
+      border-radius: 12px;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 0 15px #7289da;
+      background-color: #1e2236;
+      width: 256px;
+      height: 256px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .button-container {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      margin-bottom: 1rem;
+    }
+    .button-container button {
+      flex: 1;
+      padding: 12px 0;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #fff;
+      box-shadow: 0 4px 10px rgba(114, 137, 218, 0.5);
+      user-select: none;
+      transition: all 0.3s ease;
+    }
+    #generateBtn {
+      background: #7289da;
+    }
+    #generateBtn:hover {
+      background: #5a6fb8;
+      box-shadow: 0 6px 15px #7289da;
+      transform: translateY(-3px);
+    }
+    #copyBtn {
+      background: #4a4e69;
+      box-shadow: 0 4px 10px rgba(74, 78, 105, 0.8);
+    }
+    #copyBtn:hover {
+      background: #3a3d57;
+      box-shadow: 0 6px 15px rgba(74, 78, 105, 1);
+      transform: translateY(-3px);
+    }
+    .alert, .success {
+      font-weight: 600;
+      padding: 8px 10px;
+      border-radius: 6px;
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .alert {
+      background: #ffdddd;
+      color: #b30000;
+      border: 1px solid #ff8888;
+    }
+    .success {
+      background: #eaffea;
+      color: #1a8b1a;
+      border: 1px solid #88ff88;
+    }
+    .icon {
+      width: 24px;
+      height: 24px;
+      margin-right: 8px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 8px;
+      text-align: center;
+    }
+    th {
+      background: #1f618d;
+      color: white;
+    }
+    ul#trustList {
+      margin-top: 8px;
+      padding-left: 20px;
+      color: #222;
+      font-family: "Roboto", sans-serif;
+    }
+    /* FIR form styles */
+    #eFIR {
+      max-width: 450px;
+      background: #fff;
+      padding: 30px 40px;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+      box-sizing: border-box;
+      color: #2c3e50;
+      margin: 40px auto 80px;
+    }
+    #eFIR h2 {
+      margin-bottom: 25px;
+      color: #2d3e50;
+      text-align: center;
+    }
+    #eFIR label{
+      display: block;
+      font-weight: 600;
+      color: #34495e;
+      margin-bottom: 6px;
+      margin-top: 15px;
+    }
+    #eFIR input[type="text"],
+    #eFIR textarea {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 16px;
+      border: 1.8px solid #ccd6dd;
+      border-radius: 8px;
+      transition: border-color 0.3s ease;
+      resize: vertical;
+      min-height: 80px;
+      box-sizing: border-box;
+      color: #2c3e50;
+    }
+    #eFIR input[type="text"]:focus,
+    #eFIR textarea:focus {
+      border-color: #2980b9;
+      outline: none;
+      background-color: #f0f8ff;
+    }
+    #eFIR input[type="submit"] {
+      margin-top: 25px;
+      width: 100%;
+      background-color: #2980b9;
+      color: white;
+      font-weight: 700;
+      padding: 14px 0;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      font-size: 18px;
+      box-shadow: 0 6px 15px rgba(41, 128, 185, 0.6);
+      transition: background-color 0.3s ease;
+    }
+    #eFIR input[type="submit"]:hover {
+      background-color: #1c5d87;
+    }
+    #firStatus {
+      margin-top: 20px;
+      font-weight: 700;
+      text-align: center;
+      font-size: 16px;
+      color: #27ae60;
+      min-height: 24px;
+      user-select: none;
+    }
+
+    /* Responsive layout */
+    @media (max-width: 960px) {
+      .container, main {
+        padding: 10px;
+      }
+      .card, .qr-container, #eFIR {
+        max-width: 100%;
+        margin-left: 0;
+        margin-right: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Smart Tourist Safety Dashboard</h1>
+  <p>Real-Time Risk Detection with Visual Alerts & Trusted Contacts</p>
+</header>
+
+<div class="container">
+  <!-- Safety Status Card -->
+  <div class="card" id="statusCard">
+    <h2>Safety Status</h2>
+    <div id="activityStatus">Activity: Detecting...</div>
+    <div id="locationInfo">Waiting for location permission...</div>
+    <button onclick="checkSafety()">Check Safety</button>
+    <button class="sos" onclick="sendSOS()">🚨 SOS</button>
+    <button onclick="checkInSafe()">✔️ I am Safe</button>
+    <div id="sensorResult"></div>
+    <label for="languagePhrase">Emergency Phrase (show or play):</label>
+    <input type="text" id="languagePhrase" readonly value="Help me, I am lost!" />
+    <form id="trustForm" onsubmit="addTrusted(event)">
+      <label for="trustInput">Trusted Contact Email:</label>
+      <input id="trustInput" type="email" placeholder="Enter email to notify" required />
+      <button type="submit">Add Contact</button>
+    </form>
+    <ul id="trustList"></ul>
+  </div>
+
+  <!-- Map Card -->
+  <div class="card" id="mapCard">
+    <h2>Tourist Zone Map</h2>
+    <div id="map"></div>
+    <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:15px;margin-top:10px;">
+      <div style="display:flex;align-items:center;gap:5px;">
+        <img class="icon" src="https://img.icons8.com/emoji/48/000000/red-circle-emoji.png" alt="You" />
+        <span style="color:#d22">You</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:5px;">
+        <img class="icon" src="https://img.icons8.com/color/48/000000/ok--v1.png" alt="Safe" />
+        <span style="color:#23b723">Safe</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:5px;">
+        <img class="icon" src="https://img.icons8.com/color/48/000000/warning-shield.png" alt="Moderate" />
+        <span style="color:#ebb900">Moderate</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:5px;">
+        <img class="icon" src="https://img.icons8.com/emoji/48/000000/orange-circle-emoji.png" alt="High" />
+        <span style="color:#ff6a1a">High</span>
+      </div>
+    </div>
+    <div class="zone-desc" id="zoneInfo"></div>
+  </div>
+
+  <!-- Alert / Check-in History -->
+  <div class="card" id="alertCard">
+    <h2>Alert / Check-in History</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Type</th>
+          <th>Time</th>
+          <th>Icon</th>
+        </tr>
+      </thead>
+      <tbody id="alertTable"></tbody>
+    </table>
+  </div>
+
+  <!-- Digital Tourist ID Registration -->
+  <div class="card embedded-form" aria-label="Digital Tourist ID Registration">
+    <h2>Step 1: Digital Tourist ID Registration</h2>
+    <form id="digitalIdForm" novalidate>
+      <label for="digitalName">Full Name</label>
+      <input type="text" id="digitalName" placeholder="Enter your full name" required />
+
+      <label for="passport">Passport / Govt ID</label>
+      <input type="text" id="passport" placeholder="Passport or Aadhaar number" required />
+
+      <label for="country">Country</label>
+      <input type="text" id="country" placeholder="Enter your country" required />
+
+      <label for="email">Email</label>
+      <input type="email" id="email" placeholder="Enter your email address" required />
+
+      <label for="healthDetails">Blood Group / Allergies (Optional)</label>
+      <input type="text" id="healthDetails" placeholder="O+, No allergies" />
+
+      <label for="itinerary">Trip Dates</label>
+      <input type="text" id="itinerary" placeholder="Start Date - End Date" required />
+
+      <button type="submit">Generate Digital ID</button>
+    </form>
+  </div>
+
+  <!-- Dynamic QR Code -->
+  <section class="card qr-container" aria-label="Dynamic QR Code Generator" style="color:#fff;">
+    <h2>Hackathon ID</h2>
+    <canvas id="qrcode" width="256" height="256" aria-hidden="true"></canvas>
+    <div class="button-container">
+      <button id="generateBtn" type="button" onclick="generateDynamicQR()">Generate QR</button>
+      <button id="copyBtn" type="button" onclick="copyValueToClipboard()">Copy ID</button>
+    </div>
+    <p id="qrValueDisplay" aria-live="polite" aria-atomic="true"></p>
+  </section>
+
+  <!-- Health Card Form -->
+  <form class="card" id="healthCard" novalidate aria-label="Health card form" style="color:#222;">
+    <h2>Health Card</h2>
+    <label for="healthName">Name: <span style="color: #e74c3c;">*</span></label>
+    <input type="text" id="healthName" name="healthName" required placeholder="Enter your full name" />
+
+    <label for="bloodgroup">Blood Group:</label>
+    <input type="text" id="bloodgroup" name="bloodgroup" placeholder="e.g. A+, O-" />
+
+    <label for="allergies">Allergies:</label>
+    <input type="text" id="allergies" name="allergies" placeholder="List any allergies" />
+
+    <label for="emergency">Emergency Contact:</label>
+    <input type="text" id="emergency" name="emergency" placeholder="Phone number or contact info" />
+
+    <input type="submit" value="Update Health Card" />
+    <div id="healthStatus" role="alert" aria-live="polite"></div>
+  </form>
+</div>
+
+<!-- e-FIR form -->
+<form id="eFIR" novalidate>
+  <h2>File an e-FIR</h2>
+  <label for="name-fir">Name:</label>
+  <input type="text" name="name" id="name-fir" required placeholder="Your full name" />
+
+  <label for="incident">Description of Incident:</label>
+  <textarea name="incident" id="incident" required placeholder="Detail what happened"></textarea>
+
+  <input type="submit" value="Submit FIR" />
+</form>
+<div id="firStatus" role="alert" aria-live="polite" style="max-width:450px; margin:0 auto 40px; font-family: Arial, sans-serif; color:#27ae60; font-weight:700; min-height:24px; text-align:center; user-select:none;"></div>
+
+<!-- React root container -->
+<div id="root"></div>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+
+<script type="text/babel">
+
+  // React components for IoT dashboard
+
+  const Spinner = () => (
+    <svg
+      className="animate-spin h-5 w-5 text-white inline-block"
+      xmlns="http://www.w3.org/2000/svg" fill="none"
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+    >
+      <circle
+        className="opacity-25"
+        cx="12" cy="12" r="10"
+        stroke="currentColor"
+        strokeWidth="4"
+      />
+      <path
+        className="opacity-75"
+        fill="currentColor"
+        d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
+      />
+    </svg>
+  );
+
+  function ConnectivityStatus({ current, fallback, onSimulateFail }) {
+    const methods = ["LoRa", "Satellite", "Bluetooth"];
+    const colors = ["bg-teal-400", "bg-purple-400", "bg-blue-400"];
+    return (
+      <div className="bg-gray-800 p-6 rounded-lg shadow-lg mb-4" role="region" aria-label="Network Status">
+        <h3 className="text-xl font-bold text-cyan-300 mb-4">Network Status</h3>
+        <ul className="space-y-3">
+          {methods.map((m, idx) => (
+            <li key={m} className={`flex items-center space-x-3 transition-all duration-300 ${current === m ? 'font-bold opacity-100' : 'opacity-70'}`}>
+              <span className={`${current === m ? colors[idx] : "bg-gray-700"} rounded-full block h-4 w-4 animate-pulse`} aria-hidden="true"></span>
+              <span>{m} { current === m && "(Active)" }{ fallback === m && " (Standby)" }</span>
+            </li>
+          ))}
+          <li className={`flex items-center space-x-3 transition-all duration-300 ${current === "Offline" ? 'font-bold opacity-100' : 'opacity-50'}`}>
+            <span className={`${current === "Offline" ? "bg-red-600 animate-pulse" : "bg-gray-700"} rounded-full block h-4 w-4`} aria-hidden="true"></span>
+            <span>Offline {current === "Offline" && "(No Connection)"}</span>
+          </li>
+        </ul>
+        <button
+          onClick={onSimulateFail}
+          className="mt-6 px-4 py-2 bg-red-600 hover:bg-red-500 rounded text-white w-full font-bold shadow animate-bounce transition focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-400"
+          aria-label="Simulate network failure"
+        >
+          Simulate Network Failure
+        </button>
+      </div>
+    );
+  }
+
+  function DeviceSteps({ status, onReset }) {
+    const steps = [
+      { name: "USB Link", icon: "🔌" },
+      { name: "Auth Device", icon: "🔑" },
+      { name: "Sync Settings", icon: "🔄" },
+      { name: "Join Mesh", icon: "📡" },
+      { name: "GPS Lock", icon: "📍" }
+    ];
+    return (
+      <div className="bg-gray-800 p-6 my-4 rounded-lg border border-cyan-500 shadow" role="region" aria-label="Device Onboarding Steps">
+        <h3 className="text-xl font-bold text-cyan-300 mb-4">IoT Device Onboarding</h3>
+        <ol className="space-y-2 list-decimal list-inside">
+          {steps.map((step, idx) => (
+            <li key={step.name} className="flex items-center space-x-4">
+              <span
+                className={`text-2xl ${status > idx ? "text-green-400" : status === idx ? "text-yellow-300 font-bold animate-pulse" : "text-gray-400"}`}
+                aria-hidden="true"
+                title={step.name}
+              >
+                {step.icon}
+              </span>
+              <span 
+                className={status > idx ? "text-green-400" : status === idx ? "text-yellow-300 font-bold" : "text-gray-400"}
+                aria-current={status === idx ? "step" : undefined}
+              >
+                {step.name} { status === idx && "(Now)" } { status > idx && "(Done)" }
+              </span>
+            </li>
+          ))}
+        </ol>
+        { status > steps.length - 1 && (
+          <p className="mt-3 text-green-300 font-semibold flex items-center space-x-2" role="alert">
+            <span>✓</span>
+            <span>Device is online and secure! 🛡</span>
+          </p>
+        )}
+        { status > steps.length - 1 && (
+          <button
+            onClick={onReset}
+            className="mt-4 px-4 py-2 bg-cyan-600 hover:bg-cyan-500 rounded text-white font-semibold shadow transition focus:outline-none focus:ring-2 focus:ring-cyan-400"
+          >
+            Reset Onboarding Steps
+          </button>
+        )}
+      </div>
+    );
+  }
+
+  function AlertsHealth({ alert, health }) {
+    const qrData = encodeURIComponent(JSON.stringify(health));
+    function copyHealthData() {
+      navigator.clipboard.writeText(JSON.stringify(health, null, 2))
+      .then(() => alert("Health data copied to clipboard!"))
+      .catch(() => alert("Failed to copy health data."));
+    }
+    return (
+      <div className="bg-gray-800 p-6 rounded-lg my-4 border border-red-500 shadow" role="region" aria-label="Alert and Health Card">
+        <h3 className="text-xl font-bold text-red-300 mb-2">{alert.type} Alert</h3>
+        <p className="mb-2 text-yellow-200">{alert.msg}</p>
+        <h4 className="text-cyan-300 font-bold mt-4">Health Card</h4>
+        <div className="flex flex-col md:flex-row space-y-4 md:space-y-0 md:space-x-8 items-center mt-2">
+          <div className="text-left w-full md:w-auto">
+            <p><span className="font-bold text-gray-400">Blood Group:</span> {health.blood}</p>
+            <p><span className="font-bold text-gray-400">Allergy:</span> {health.allergy}</p>
+            <p><span className="font-bold text-gray-400">Conditions:</span> {health.conditions}</p>
+            <p><span className="font-bold text-gray-400">Emergency Contact:</span> {health.emergencyContact}</p>
+            <button
+              onClick={copyHealthData}
+              className="mt-3 px-3 py-1 bg-cyan-600 rounded hover:bg-cyan-500 transition text-white font-semibold focus:outline-none focus:ring-2 focus:ring-cyan-400"
+              aria-label="Copy health data JSON to clipboard"
+            >
+              Copy Health Data
+            </button>
+          </div>
+          <img
+            src={`https://api.qrserver.com/v1/create-qr-code/?size=90x90&data=${qrData}`}
+            alt="Health QR Code"
+            className="rounded shadow border-2 border-cyan-700"
+            width={90} height={90}
+          />
+        </div>
+      </div>
+    );
+  }
+
+  function EmergencyActionPlanner() {
+    const [emergencyText, setEmergencyText] = React.useState('');
+    const [actionPlan, setActionPlan] = React.useState('');
+    const [isLoading, setIsLoading] = React.useState(false);
+
+    const generatePlan = () => {
+      if (!emergencyText.trim()) {
+        setActionPlan('Please enter a description of the emergency.');
+        return;
+      }
+      setIsLoading(true);
+      setActionPlan('');
+      setTimeout(() => {
+        setActionPlan(
+          `• Assess the situation immediately.\n` +
+          `• Alert and ensure safety of responders.\n` +
+          `• Provide necessary medical aid.\n` +
+          `• Communicate with command center.\n` +
+          `• Evacuate or assist victims as required.`
+        );
+        setIsLoading(false);
+      }, 2500);
+    };
+
+    return (
+      <div className="bg-gray-800 p-6 rounded-lg my-4 border border-fuchsia-500 shadow" role="region" aria-label="Emergency Action Plan Generator">
+        <h3 className="text-xl font-bold text-fuchsia-300 mb-4">Emergency Action Plan ✨</h3>
+        <textarea
+          className="w-full h-28 p-3 bg-gray-700 rounded-lg text-gray-200 resize-none focus:outline-none focus:ring-2 focus:ring-fuchsia-500 mb-4"
+          placeholder="Describe the emergency situation..."
+          value={emergencyText}
+          onChange={(e) => setEmergencyText(e.target.value)}
+          aria-label="Emergency situation description input"
+        />
+        <button
+          onClick={generatePlan}
+          disabled={isLoading}
+          className="mt-2 px-4 py-2 bg-fuchsia-600 hover:bg-fuchsia-500 rounded text-white w-full font-bold shadow transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-fuchsia-400"
+          aria-live="polite"
+          aria-busy={isLoading}
+        >
+          {isLoading ? (<><Spinner /> Generating...</>) : 'Generate Action Plan ✨'}
+        </button>
+        {actionPlan && (
+          <pre className="mt-4 p-4 bg-gray-700 rounded-lg text-gray-300 whitespace-pre-wrap select-text" tabIndex={0} aria-live="polite">
+            {actionPlan}
+          </pre>
+        )}
+      </div>
+    );
+  }
+
+  function HackathonIoTDashboard() {
+    const [net, setNet] = React.useState("LoRa");
+    const [fallback, setFallback] = React.useState("Satellite");
+    const [step, setStep] = React.useState(0);
+
+    const handleFail = () => {
+      if (net === "LoRa") {
+        setNet("Satellite");
+        setFallback("Bluetooth");
+      } else if (net === "Satellite") {
+        setNet("Bluetooth");
+        setFallback("Offline");
+      } else if (net === "Bluetooth") {
+        setNet("Offline");
+        setFallback(null);
+      } else {
+        setNet("LoRa");
+        setFallback("Satellite");
+      }
+    };
+
+    React.useEffect(() => {
+      const maxStep = 5;
+      if (step <= maxStep) {
+        const timer = setTimeout(() => setStep(step + 1), 1500);
+        return () => clearTimeout(timer);
+      } else {
+        const resetTimer = setTimeout(() => setStep(0), 2500);
+        return () => clearTimeout(resetTimer);
+      }
+    }, [step]);
+
+    const demoAlert = {type: "SOS", msg: "Accident reported: Need immediate assistance!"};
+    const demoHealth = {
+      blood: "A+",
+      allergy: "None",
+      conditions: "Asthma",
+      emergencyContact: "+1-555-123-4567"
+    };
+
+    return (
+      <main className="max-w-3xl mx-auto p-8 space-y-6" role="main" aria-label="IoT Dashboard">
+        <h1 className="text-4xl font-extrabold text-cyan-400 mb-8 text-center tracking-wider select-none">
+          🔥 Aegis Hackathon IoT Dashboard 🔥
+        </h1>
+        <ConnectivityStatus current={net} fallback={fallback} onSimulateFail={handleFail} />
+        <DeviceSteps status={step} onReset={() => setStep(0)} />
+        <AlertsHealth alert={demoAlert} health={demoHealth} />
+        <EmergencyActionPlanner />
+        <footer className="mt-10 text-center text-gray-400 font-mono text-xs select-none">
+          <span className="animate-pulse text-yellow-300">#Built4NortheastSafety | Responsive, Animated, Cool UI</span>
+        </footer>
+      </main>
+    );
+  }
+
+  ReactDOM.createRoot(document.getElementById('root')).render(<HackathonIoTDashboard />);
+
+</script>
+
+<script>
+  // JS for map, alerts, digital ID and e-FIR forms (same as previous)
+
+  const plannedRoute = [
+    [28.614, 77.208],
+    [28.614, 77.215],
+    [28.62, 77.215],
+    [28.62, 77.208],
+  ];
+  const touristID = Math.floor(Math.random() * 9000 + 1000);
+  const zoneDescriptions = {
+    Safe: "Well-patrolled and tourist-friendly. Low risk.",
+    "Moderate Risk": "Popular but be alert. Guard valuables.",
+    "High Risk": "Extra caution! Avoid after dark or alone.",
+  };
+  const anomalyIcons = {
+    "Left main tourist route":
+      "https://img.icons8.com/color/48/000000/navigation-map.png",
+    "Very crowded area": "https://img.icons8.com/color/48/000000/crowd.png",
+    "In High Risk Zone": "https://img.icons8.com/color/48/000000/high-risk.png",
+    "Moderate Risk Zone Alert":
+      "https://img.icons8.com/color/48/000000/warning-shield.png",
+    "Check-in: I am safe!": "https://img.icons8.com/flat_round/48/000000/ok.png",
+    SOS: "https://img.icons8.com/flat_round/48/000000/alarm.png",
+  };
+
+  const map = L.map("map", { zoomControl: false }).setView(
+    [28.6139, 77.209],
+    14
+  );
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png").addTo(map);
+
+  const safeZone = L.polygon(
+    [
+      [28.615, 77.205],
+      [28.615, 77.215],
+      [28.625, 77.215],
+      [28.625, 77.205],
+    ],
+    { color: "green", fillColor: "green", fillOpacity: 0.18 }
+  )
+    .addTo(map)
+    .bindPopup("Safe Zone");
+  const moderateZone = L.polygon(
+    [
+      [28.61, 77.2],
+      [28.61, 77.205],
+      [28.615, 77.205],
+      [28.615, 77.2],
+    ],
+    { color: "gold", fillColor: "yellow", fillOpacity: 0.18 }
+  )
+    .addTo(map)
+    .bindPopup("Moderate Risk Zone");
+  const highZone = L.polygon(
+    [
+      [28.62, 77.215],
+      [28.62, 77.225],
+      [28.63, 77.225],
+      [28.63, 77.215],
+    ],
+    { color: "orange", fillColor: "orange", fillOpacity: 0.18 }
+  )
+    .addTo(map)
+    .bindPopup("High Risk Zone");
+  const routeLine = L.polyline(plannedRoute, {
+    color: "blue",
+    weight: 4,
+    opacity: 0.7,
+    dashArray: "10,10",
+  })
+    .addTo(map)
+    .bindPopup("Tourist Recommended Route");
+  let touristMarker = L.circleMarker([28.6139, 77.209], {
+    radius: 10,
+    color: "#d2222d",
+    fillColor: "#d2222d",
+    fillOpacity: 0.97,
+  })
+    .addTo(map)
+    .bindPopup("You");
+
+  document.getElementById(
+    "zoneInfo"
+  ).textContent =
+    "Zone info: Green = safest, Yellow = be alert, Orange = highest risk.";
+
+  let trustedContacts = [],
+    lastZone = "Unknown",
+    timeInZone = 0,
+    prevLocation = null;
+  const alertTable = document.getElementById("alertTable"),
+    trustList = document.getElementById("trustList");
+
+  function addTrusted(e) {
+    e.preventDefault();
+    const input = document.getElementById("trustInput");
+    const val = input.value.trim().toLowerCase();
+    if (!val) return alert("Please enter an email.");
+    if (trustedContacts.includes(val)) {
+      alert("Contact already added.");
+      input.value = "";
+      return;
+    }
+    if (trustedContacts.length >= 5) {
+      alert("Maximum 5 trusted contacts allowed.");
+      return;
+    }
+    trustedContacts.push(val);
+    const li = document.createElement("li");
+    li.textContent = val;
+    trustList.appendChild(li);
+    input.value = "";
+  }
+
+  function detectZone(loc) {
+    if (highZone.getBounds().contains(loc)) return "High Risk";
+    if (moderateZone.getBounds().contains(loc)) return "Moderate Risk";
+    if (safeZone.getBounds().contains(loc)) return "Safe";
+    return "Unknown";
+  }
+
+  function checkRouteDeviation(loc) {
+    return !L.polygon(plannedRoute).getBounds().contains(loc);
+  }
+
+  function getCrowdDensity(loc) {
+    if (highZone.getBounds().contains(loc)) return 150;
+    if (moderateZone.getBounds().contains(loc)) return 60;
+    if (safeZone.getBounds().contains(loc)) return 22;
+    return 10;
+  }
+
+  function updateActivity() {
+    const loc = touristMarker.getLatLng();
+    if (!prevLocation) {
+      prevLocation = loc;
+      document.getElementById("activityStatus").textContent =
+        "Activity: Detecting...";
+      return;
+    }
+    const moved = map.distance(
+      [prevLocation.lat, prevLocation.lng],
+      [loc.lat, loc.lng]
+    );
+    document.getElementById("activityStatus").textContent =
+      moved > 10 ? "Activity: Walking/Moving" : "Activity: Stationary";
+    prevLocation = loc;
+  }
+
+  function showLocationInfo(lat, lng, acc) {
+    document.getElementById(
+      "locationInfo"
+    ).innerHTML = `<div class="success"><img src="https://img.icons8.com/color/24/000000/marker.png" class="icon" alt="loc icon"/> Latitude: ${lat.toFixed(5)}, Longitude: ${lng.toFixed(
+      5
+    )}, Accuracy: ±${acc}m</div>`;
+  }
+
+  let geoWatchID = null;
+
+  function startLocationWatch() {
+    if (!navigator.geolocation) {
+      document.getElementById("locationInfo").innerHTML = `<div class="alert">Geolocation not supported by your browser.</div>`;
+      return;
+    }
+    if (geoWatchID !== null) return;
+    geoWatchID = navigator.geolocation.watchPosition(
+      (pos) => {
+        const { latitude, longitude, accuracy } = pos.coords;
+        touristMarker.setLatLng([latitude, longitude]);
+        map.setView([latitude, longitude], map.getZoom());
+        showLocationInfo(latitude, longitude, accuracy);
+        updateZoneInfo();
+        checkSafety();
+        updateActivity();
+      },
+      (err) => {
+        document.getElementById("locationInfo").innerHTML = `<div class="alert">Error getting location: ${err.message}</div>`;
+      },
+      { enableHighAccuracy: true, maximumAge: 0, timeout: 10000 }
+    );
+  }
+
+  function updateZoneInfo() {
+    let loc = touristMarker.getLatLng();
+    let zone = detectZone(loc);
+    document.getElementById("zoneInfo").textContent =
+      zone === "Unknown"
+        ? "Zone: Outside monitored safety areas."
+        : `Zone: ${zone} - ${zoneDescriptions[zone] || ""}`;
+  }
+
+  function checkSafety() {
+    let loc = touristMarker.getLatLng();
+    let zone = detectZone(loc);
+    let anomalies = [];
+    if (checkRouteDeviation(loc)) anomalies.push("Left main tourist route");
+    if (getCrowdDensity(loc) > 100) anomalies.push("Very crowded area");
+    if (zone === "High Risk") {
+      if (lastZone === "High Risk") timeInZone++;
+      else timeInZone = 1;
+      if (timeInZone >= 1) anomalies.push("In High Risk Zone");
+    } else if (zone === "Moderate Risk") {
+      if (lastZone === "Moderate Risk") timeInZone++;
+      else timeInZone = 1;
+      if (timeInZone >= 2) anomalies.push("Moderate Risk Zone Alert");
+    } else timeInZone = 0;
+    lastZone = zone;
+    const sr = document.getElementById("sensorResult");
+    if (anomalies.length > 0) {
+      let html =
+        '<div class="alert" style="flex-wrap:wrap;display:flex;gap:10px;">';
+      anomalies.forEach((a) => {
+        let iconUrl = anomalyIcons[a] || anomalyIcons.SOS;
+        html += `<div style="display:flex;align-items:center;gap:6px;"><img src="${iconUrl}" alt="alert icon" class="icon"/>${a}</div>`;
+        const newRow = alertTable.insertRow(0);
+        newRow.insertCell(0).textContent = touristID;
+        newRow.insertCell(1).textContent = a;
+        newRow.insertCell(2).textContent = new Date().toLocaleTimeString();
+        newRow.insertCell(3).innerHTML = `<img src="${iconUrl}" alt="icon" class="icon"/>`;
+      });
+      html += "</div>";
+      sr.innerHTML = html;
+      alert(`Alert sent to trusted contacts: ${trustedContacts.join(", ")}`);
+    } else {
+      let iconUrl = anomalyIcons["Check-in: I am safe!"];
+      sr.innerHTML = `<div class="success" style="display:flex;align-items:center;gap:8px;"><img src="${iconUrl}" alt="safe icon" class="icon"/>✅ Current Zone: ${zone}</div>`;
+    }
+    if (navigator.getBattery) {
+      navigator.getBattery().then((bat) => {
+        if (bat.level < 0.15)
+          alert("⚠️ Battery very low! Charge your device for safety alerts.");
+      });
+    }
+  }
+
+  function sendSOS() {
+    let iconUrl = anomalyIcons.SOS;
+    alert(
+      `🚨 SOS sent to: ${
+        trustedContacts.length > 0 ? trustedContacts.join(", ") : "local responders"
+      }`
+    );
+    const newRow = alertTable.insertRow(0);
+    newRow.insertCell(0).textContent = touristID;
+    newRow.insertCell(1).textContent = "SOS sent";
+    newRow.insertCell(2).textContent = new Date().toLocaleTimeString();
+    newRow.insertCell(3).innerHTML = `<img src="${iconUrl}" alt="sos icon" class="icon"/>`;
+  }
+
+  function checkInSafe() {
+    let msg = "Check-in: I am safe!";
+    let iconUrl = anomalyIcons[msg];
+    const newRow = alertTable.insertRow(0);
+    newRow.insertCell(0).textContent = touristID;
+    newRow.insertCell(1).textContent = msg;
+    newRow.insertCell(2).textContent = new Date().toLocaleTimeString();
+    newRow.insertCell(3).innerHTML = `<img src="${iconUrl}" alt="safe icon" class="icon"/>`;
+    alert(`Check-in status sent to trusted contacts: ${trustedContacts.join(", ")}`);
+  }
+
+  startLocationWatch();
+
+  // Digital Tourist ID Registration
+  document.getElementById("digitalIdForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    const name = this.querySelector("#digitalName").value.trim();
+    const passport = this.querySelector("#passport").value.trim();
+    const country = this.querySelector("#country").value.trim();
+    const email = this.querySelector("#email").value.trim();
+    const health = this.querySelector("#healthDetails").value.trim();
+    const itinerary = this.querySelector("#itinerary").value.trim();
+
+    if (!name || !passport || !country || !email || !itinerary) {
+      alert("Please fill all required fields.");
+      return;
+    }
+    alert(
+      `Digital ID generated for ${name}!\nPassport/ID: ${passport}\nCountry: ${country}\nEmail: ${email}\nHealth: ${health || "N/A"}\nTrip Dates: ${itinerary}`
+    );
+    this.reset();
+  });
+
+  // Dynamic QR Code
+  let qr;
+  function generateDynamicQR() {
+    const uniqueId = "HACKATHON_ID_" + Date.now();
+    if (!qr) {
+      qr = new QRious({
+        element: document.getElementById("qrcode"),
+        size: 256,
+        background: "transparent",
+        foreground: "#7289da",
+      });
+    }
+    qr.value = uniqueId;
+    document.getElementById("qrValueDisplay").textContent = "Current ID: " + uniqueId;
+  }
+  function copyValueToClipboard() {
+    const text = document.getElementById("qrValueDisplay").textContent.replace("Current ID: ", "");
+    if (!text) {
+      alert("No ID to copy. Please generate a QR code first.");
+      return;
+    }
+    navigator.clipboard.writeText(text).then(() => {
+      alert("ID copied to clipboard!");
+    }).catch((err) => {
+      alert("Failed to copy ID: " + err);
+    });
+  }
+  window.onload = generateDynamicQR;
+
+  // Health Card form submission
+  document.getElementById("healthCard").addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const statusDiv = document.getElementById("healthStatus");
+    statusDiv.textContent = "";
+    statusDiv.style.color = "#27ae60";
+
+    const form = e.target;
+    const name = form.healthName.value.trim();
+
+    if (!name) {
+      statusDiv.style.color = "#e74c3c";
+      statusDiv.textContent = "Please enter your name.";
+      return;
+    }
+
+    statusDiv.textContent = "Updating health card data on blockchain... Please wait.";
+
+    try {
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+      statusDiv.style.color = "#27ae60";
+      statusDiv.textContent = "✅ Health card data updated on blockchain successfully!";
+      form.reset();
+    } catch (error) {
+      statusDiv.style.color = "#e74c3c";
+      statusDiv.textContent = "❌ Update failed. Please try again later.";
+      console.error("Health card submission error:", error);
+    }
+  });
+
+  // e-FIR form submission
+  document.getElementById('eFIR').addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const statusDiv = document.getElementById('firStatus');
+    statusDiv.textContent = '';
+    statusDiv.style.color = '#27ae60';
+
+    const form = e.target;
+    const name = form.name.value.trim();
+    const incident = form.incident.value.trim();
+
+    if (!name || !incident) {
+      statusDiv.style.color = '#e74c3c';
+      statusDiv.textContent = 'Please fill in all required fields.';
+      return;
+    }
+
+    statusDiv.textContent = 'Submitting FIR to blockchain. Please wait...';
+
+    try {
+      await new Promise(resolve => setTimeout(resolve, 2000));
+      statusDiv.style.color = '#27ae60';
+      statusDiv.textContent = '✅ FIR submitted and logged on blockchain successfully!';
+      form.reset();
+    } catch (error) {
+      statusDiv.style.color = '#e74c3c';
+      statusDiv.textContent = '❌ Submission failed. Please try again later.';
+      console.error('FIR submission error:', error);
+    }
+  });
+</script>
+
+</body>
+</html>
+
+
